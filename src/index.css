@@ -27,3 +27,6 @@
 .service-card>strong{color:#86efac;font-size:17px}
 .service-card select{grid-column:1/-1;background:#0e131c;color:white;border:1px solid #354054;border-radius:9px;padding:10px}
 @media(max-width:850px){.service-grid{grid-template-columns:1fr}}
+
+.welcome-logo-wrap{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:22px;background:#090b10;border:1px solid #6b3038;box-shadow:0 14px 36px #0008}.welcome-logo{display:block;width:100%;height:100%;max-width:260px;max-height:260px;object-fit:contain;border-radius:18px}
+@media(max-width:640px){.welcome-logo{max-width:190px;max-height:190px}}
