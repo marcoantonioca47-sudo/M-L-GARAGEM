@@ -3,6 +3,7 @@ import {Bike,Plus,Search,Wrench,CircleDollarSign,CheckCircle2,Trash2,ArrowLeft,P
 type Moto={id:string;nome:string;status:string;valor_compra:number;total_gastos?:number;valor_venda?:number;imagem_url?:string;ano?:number};
 type Lancamento={id:string;descricao:string;tipo:string;quantidade:number;valor_total:number;fornecedor?:string;data:string};
 type Venda={valor_venda:number;data_venda:string;comprador?:string};
+const API_BASE=(import.meta.env.VITE_API_URL||'').replace(/\\/$/,'');
 const money=(n:number)=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>new Date().toLocaleDateString('en-CA');
 const statusLabel=(s:string)=>s==='em_montagem'?'Em montagem':s==='pronta'?'Pronta':'Vendida';
@@ -13,9 +14,9 @@ export default function App(){
  const [form,setForm]=useState<any>({nome:'',valor_compra:'',status:'em_montagem',data_compra:today(),imagem_url:''});
  const [entry,setEntry]=useState<any>({tipo:'peca',descricao:'',quantidade:1,valor_unitario:'',fornecedor:'',data:today()});
  const [saleForm,setSaleForm]=useState<any>({valor_venda:'',data_venda:today(),comprador:''});
- async function load(){try{const r=await fetch('/api/motos');const d=await r.json();if(!r.ok)throw Error(d.error);setMotos(d.motos||[]);setError('')}catch(e:any){setError(e.message||'Falha ao carregar dados. Verifique DATABASE_URL na hospedagem.')}}
+ async function load(){try{const r=await fetch(API_BASE+'/api/motos');const d=await r.json();if(!r.ok)throw Error(d.error);setMotos(d.motos||[]);setError('')}catch(e:any){setError(e.message||'Falha ao carregar dados. Verifique DATABASE_URL na hospedagem.')}}
  useEffect(()=>{load()},[]);
- async function openMoto(m:Moto){setSelected(m);setError('');try{const r=await fetch('/api/motos/'+m.id);const d=await r.json();if(!r.ok)throw Error(d.error);setSelected(d.moto);setEntries(d.lancamentos||[]);setSale(d.venda||null)}catch(e:any){setEntries([]);setSale(null);setError(e.message||'Não foi possível abrir a ficha.')}}
+ async function openMoto(m:Moto){setSelected(m);setError('');try{const r=await fetch(API_BASE+'/api/motos/'+m.id);const d=await r.json();if(!r.ok)throw Error(d.error);setSelected(d.moto);setEntries(d.lancamentos||[]);setSale(d.venda||null)}catch(e:any){setEntries([]);setSale(null);setError(e.message||'Não foi possível abrir a ficha.')}}
  async function request(url:string,method:string,body?:any){setBusy(true);setError('');try{const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error||'Falha ao salvar');await load();return d}catch(e:any){setError(e.message||'Erro na operação');return null}finally{setBusy(false)}}
  const totals=useMemo(()=>{const invested=motos.reduce((s,m)=>s+Number(m.valor_compra||0)+Number(m.total_gastos||0),0);const received=motos.reduce((s,m)=>s+Number(m.valor_venda||0),0);const realized=motos.filter(m=>m.status==='vendida').reduce((s,m)=>s+Number(m.valor_venda||0)-Number(m.valor_compra||0)-Number(m.total_gastos||0),0);return{invested,received,realized,montagem:motos.filter(m=>m.status==='em_montagem').length,prontas:motos.filter(m=>m.status==='pronta').length,vendidas:motos.filter(m=>m.status==='vendida').length}},[motos]);
  const filtered=motos.filter(m=>m.nome.toLowerCase().includes(query.toLowerCase()));
