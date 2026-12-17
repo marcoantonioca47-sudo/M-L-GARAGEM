@@ -1,0 +1,17 @@
+{
+  "name": "M&L GARAGEM",
+  "short_name": "M&L GARAGEM",
+  "start_url": "/M-L-GARAGEM/",
+  "scope": "/M-L-GARAGEM/",
+  "display": "standalone",
+  "background_color": "#0c0f16",
+  "theme_color": "#10131b",
+  "icons": [
+    {
+      "src": "/M-L-GARAGEM/ml-garagem-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
