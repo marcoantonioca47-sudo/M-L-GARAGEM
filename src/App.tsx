@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bike, Plus, Search, Wrench, CircleDollarSign, CheckCircle2, Trash2, ArrowLeft, PackagePlus, BadgeDollarSign, Gauge, X, Home, ChartNoAxesCombined } from 'lucide-react';
+import { Bike, Plus, Search, Wrench, CircleDollarSign, CheckCircle2, Trash2, ArrowLeft, PackagePlus, BadgeDollarSign, Gauge, X, Home, BarChart3 } from 'lucide-react';
 type Moto={id:string;nome:string;marca?:string;modelo?:string;ano?:number;status:string;valor_compra:number;imagem_url?:string};
 type Lancamento={id:string;moto_id:string;tipo:string;descricao:string;quantidade:number;valor_unitario:number;valor_total:number;fornecedor?:string;data:string};
 type Venda={valor_venda:number;data_venda:string};
