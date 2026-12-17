@@ -23,7 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!Number.isFinite(valor) || valor < 0) return respond(res, 400, { error: 'Valor de compra inválido.' });
       const rows = await sql`UPDATE motos SET nome=${nome}, valor_compra=${valor}, status=${status},
         marca=${b.marca || null}, modelo=${b.modelo || null}, ano=${b.ano ? Number(b.ano) : null},
-        data_compra=${b.data_compra || null}, observacoes=${b.observacoes || null}, updated_at=NOW()
+        data_compra=COALESCE(${b.data_compra || null}, data_compra), observacoes=${b.observacoes || null}, imagem_url=COALESCE(${b.imagem_url || null}, imagem_url), updated_at=NOW()
         WHERE id=${id} RETURNING *`;
       if (!rows.length) return respond(res, 404, { error: 'Moto não encontrada.' });
       return respond(res, 200, { moto: rows[0] });
