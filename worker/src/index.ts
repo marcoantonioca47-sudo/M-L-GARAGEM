@@ -11,7 +11,7 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
  if(!env.DATABASE_URL)return json({error:'Banco de dados não configurado.'},500,corsOrigin);
  try{
   const sql=neon(env.DATABASE_URL);
-  const url=new URL(request.url); const path=url.pathname.replace(/\\/+$/,'')||'/';
+  const url=new URL(request.url); const segments=url.pathname.split('/').filter(Boolean); const path='/'+segments.join('/');
   const body=async()=>await request.json() as any;
   if(path==='/api/health'&&request.method==='GET'){await sql`SELECT 1`;return json({ok:true,service:'MR GARAGEM API'},200,corsOrigin)}
   if(path==='/api/motos'&&request.method==='GET'){
@@ -24,9 +24,9 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
    const rows=await sql`INSERT INTO motos(nome,valor_compra,data_compra,status,imagem_url) VALUES(${nome},${valor},${b.data_compra||null},${status},${b.imagem_url||null}) RETURNING *`;
    return json({moto:rows[0]},201,corsOrigin);
   }
-  const motoMatch=path.match(/^\\/api\\/motos\\/([0-9a-f-]+)$/i);
-  if(motoMatch){
-   const id=motoMatch[1];
+  const motoId=segments[0]==='api'&&segments[1]==='motos'&&segments.length===3?segments[2]:null;
+  if(motoId){
+   const id=motoId;
    if(request.method==='GET'){
     const motos=await sql`SELECT * FROM motos WHERE id=${id} LIMIT 1`;if(!motos.length)return json({error:'Moto não encontrada.'},404,corsOrigin);
     const lancamentos=await sql`SELECT * FROM lancamentos WHERE moto_id=${id} ORDER BY data DESC,created_at DESC`;
@@ -48,8 +48,8 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
    const rows=await sql`INSERT INTO lancamentos(moto_id,tipo,descricao,quantidade,valor_unitario,valor_total,fornecedor,data) VALUES(${b.moto_id},${tipo},${descricao},${quantidade},${unitario},${total},${b.fornecedor||null},${b.data||new Date().toISOString().slice(0,10)}) RETURNING *`;
    return json({lancamento:rows[0]},201,corsOrigin);
   }
-  const lancMatch=path.match(/^\\/api\\/lancamentos\\/([0-9a-f-]+)$/i);
-  if(lancMatch&&request.method==='DELETE'){const rows=await sql`DELETE FROM lancamentos WHERE id=${lancMatch[1]} RETURNING id`;if(!rows.length)return json({error:'Gasto não encontrado.'},404,corsOrigin);return json({success:true},200,corsOrigin)}
+  const lancamentoId=segments[0]==='api'&&segments[1]==='lancamentos'&&segments.length===3?segments[2]:null;
+  if(lancamentoId&&request.method==='DELETE'){const rows=await sql`DELETE FROM lancamentos WHERE id=${lancamentoId} RETURNING id`;if(!rows.length)return json({error:'Gasto não encontrado.'},404,corsOrigin);return json({success:true},200,corsOrigin)}
   if(path==='/api/vendas'&&request.method==='POST'){
    const b=await body();const valor=Number(b.valor_venda);if(!b.moto_id||!Number.isFinite(valor)||valor<=0)return json({error:'Informe um valor de venda válido.'},400,corsOrigin);
    const rows=await sql`INSERT INTO vendas(moto_id,valor_venda,data_venda,comprador) VALUES(${b.moto_id},${valor},${b.data_venda||new Date().toISOString().slice(0,10)},${b.comprador||null}) RETURNING *`;
