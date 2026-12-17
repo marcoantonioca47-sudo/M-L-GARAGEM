@@ -1,0 +1,3 @@
+import type { VercelRequest,VercelResponse } from '@vercel/node';
+import {db,respond} from '../_db';
+export default async function handler(req:VercelRequest,res:VercelResponse){try{if(req.method!=='GET')return respond(res,405,{error:'Método não permitido'});const sql=db();const id=req.query.id as string;const motos=await sql`SELECT * FROM motos WHERE id=${id} LIMIT 1`;if(!motos.length)return respond(res,404,{error:'Moto não encontrada'});const lancamentos=await sql`SELECT * FROM lancamentos WHERE moto_id=${id} ORDER BY data DESC,created_at DESC`;const vendas=await sql`SELECT * FROM vendas WHERE moto_id=${id} LIMIT 1`;return respond(res,200,{moto:motos[0],lancamentos,venda:vendas[0]||null})}catch(e:any){return respond(res,500,{error:e.message||'Erro interno'})}}
