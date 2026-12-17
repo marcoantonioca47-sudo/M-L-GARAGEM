@@ -3,7 +3,7 @@ import {Bike,Plus,Search,Wrench,CircleDollarSign,CheckCircle2,Trash2,ArrowLeft,P
 type Moto={id:string;nome:string;status:string;valor_compra:number;total_gastos?:number;valor_venda?:number;imagem_url?:string;ano?:number};
 type Lancamento={id:string;descricao:string;tipo:string;quantidade:number;valor_total:number;fornecedor?:string;data:string};
 type Venda={valor_venda:number;data_venda:string;comprador?:string};
-const API_BASE=(import.meta.env.VITE_API_URL||'').replace(/\\/$/,'');
+const API_BASE=(import.meta.env.VITE_API_URL||'').endsWith('/')?(import.meta.env.VITE_API_URL||'').slice(0,-1):(import.meta.env.VITE_API_URL||'');
 const money=(n:number)=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>new Date().toLocaleDateString('en-CA');
 const statusLabel=(s:string)=>s==='em_montagem'?'Em montagem':s==='pronta'?'Pronta':'Vendida';
