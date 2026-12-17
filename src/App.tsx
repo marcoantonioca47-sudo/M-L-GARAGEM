@@ -8,7 +8,8 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const statusLabel=(s:string)=>s==='em_montagem'?'Em montagem':s==='pronta'?'Pronta':'Vendida';
 const photoUrl=(name:string)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent('realistic catalog photograph of a '+name+' motorcycle, full side view, isolated studio background')+'?width=900&height=600&nologo=true';
 export default function App(){
- const [motos,setMotos]=useState<Moto[]>([]),[selected,setSelected]=useState<Moto|null>(null),[entries,setEntries]=useState<Lancamento[]>([]),[sale,setSale]=useState<Venda|null>(null);\n const [allEntries,setAllEntries]=useState<Record<string,Lancamento[]>>({}),[allSales,setAllSales]=useState<Record<string,Venda>>({});
+ const [motos,setMotos]=useState<Moto[]>([]),[selected,setSelected]=useState<Moto|null>(null),[entries,setEntries]=useState<Lancamento[]>([]),[sale,setSale]=useState<Venda|null>(null);
+ const [allEntries,setAllEntries]=useState<Record<string,Lancamento[]>>({}),[allSales,setAllSales]=useState<Record<string,Venda>>({});
  const [query,setQuery]=useState(''),[modal,setModal]=useState(''),[editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [form,setForm]=useState<any>({nome:'',valor_compra:'',status:'em_montagem',data_compra:today(),imagem_url:''});
  const [entry,setEntry]=useState<any>({tipo:'peca',descricao:'',quantidade:1,valor_unitario:'',fornecedor:'',data:today()});
