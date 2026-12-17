@@ -5,7 +5,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const sql = db();
     if (req.method === 'GET') {
-      const motos = await sql`SELECT * FROM motos ORDER BY created_at DESC`;
+      const motos = await sql`SELECT m.*,
+        COALESCE(g.total_gastos, 0) AS total_gastos,
+        COALESCE(v.valor_venda, 0) AS valor_venda,
+        v.data_venda
+        FROM motos m
+        LEFT JOIN (SELECT moto_id, SUM(valor_total) AS total_gastos FROM lancamentos GROUP BY moto_id) g ON g.moto_id=m.id
+        LEFT JOIN vendas v ON v.moto_id=m.id
+        ORDER BY m.created_at DESC`;
       return respond(res, 200, { motos });
     }
     if (req.method === 'POST') {
